@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Arcade</title>
+<style>
+body{margin:0;font-family:Arial;background:#0f172a;color:white}
+header{padding:20px;text-align:center;font-size:28px;font-weight:bold;background:#020617}
+#games{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;padding:30px;max-width:1200px;margin:auto}
+.card{background:#1e293b;border-radius:16px;padding:20px;text-align:center;cursor:pointer;transition:0.2s}
+.card:hover{transform:scale(1.05);background:#334155}
+#gameArea{display:none;text-align:center;padding:20px}
+canvas{background:#111;margin-top:20px;border-radius:10px}
+button{padding:10px 20px;border:none;border-radius:10px;background:#3b82f6;color:white;font-size:16px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>🎮 Mini Arcade</header>
+
+<div id="games"></div>
+
+<div id="gameArea">
+<button onclick="back()">⬅ 돌아가기</button>
+<h2 id="title"></h2>
+<canvas id="gameCanvas" width="500" height="500"></canvas>
+</div>
+
+<script>
+const games=[
+"Dodge","Snake","Click Speed","Pong","Runner","Memory","Whack","TicTacToe","Guess","Block Break"
+]
+
+const gamesDiv=document.getElementById("games")
+
+games.forEach(g=>{
+const c=document.createElement("div")
+c.className="card"
+c.innerText=g
+c.onclick=()=>startGame(g)
+gamesDiv.appendChild(c)
+})
+
+const canvas=document.getElementById("gameCanvas")
+const ctx=canvas.getContext("2d")
+
+function back(){
+document.getElementById("gameArea").style.display="none"
+document.getElementById("games").style.display="grid"
+}
+
+function startGame(name){
+document.getElementById("title").innerText=name
+
+document.getElementById("games").style.display="none"
+document.getElementById("gameArea").style.display="block"
+
+if(name==="Dodge") dodgeGame()
+if(name==="Snake") snakeGame()
+if(name==="Click Speed") clickGame()
+if(name==="Pong") pongGame()
+}
+
+function dodgeGame(){
+let player={x:240}
+let blocks=[]
+
+function loop(){
+ctx.clearRect(0,0,500,500)
+ctx.fillStyle="lime"
+ctx.fillRect(player.x,460,40,40)
+
+if(Math.random()<0.03)blocks.push({x:Math.random()*460,y:0})
+
+ctx.fillStyle="red"
+blocks.forEach(b=>{
+b.y+=4
+ctx.fillRect(b.x,b.y,40,40)
+
+if(b.y>440&&b.x<player.x+40&&b.x+40>player.x){
+alert("Game Over")
+blocks=[]
+}
+})
+
+requestAnimationFrame(loop)
+}
+
+loop()
+
+document.onkeydown=e=>{
+if(e.key==="ArrowLeft")player.x-=20
+if(e.key==="ArrowRight")player.x+=20
+}
+}
+
+function snakeGame(){
+let snake=[{x:10,y:10}]
+let food={x:15,y:15}
+let dir="right"
+
+setInterval(()=>{
+let head={...snake[0]}
+if(dir==="right")head.x++
+if(dir==="left")head.x--
+if(dir==="up")head.y--
+if(dir==="down")head.y++
+
+snake.unshift(head)
+
+if(head.x===food.x&&head.y===food.y){
+food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)}
+}else{
+snake.pop()
+}
+
+ctx.clearRect(0,0,500,500)
+
+ctx.fillStyle="lime"
+snake.forEach(s=>ctx.fillRect(s.x*25,s.y*25,23,23))
+
+ctx.fillStyle="red"
+ctx.fillRect(food.x*25,food.y*25,23,23)
+
+},120)
+
+document.onkeydown=e=>{
+if(e.key==="ArrowUp")dir="up"
+if(e.key==="ArrowDown")dir="down"
+if(e.key==="ArrowLeft")dir="left"
+if(e.key==="ArrowRight")dir="right"
+}
+}
+
+function clickGame(){
+let score=0
+canvas.onclick=()=>{
+score++
+}
+
+setTimeout(()=>{
+alert("Score: "+score)
+},5000)
+}
+
+function pongGame(){
+let y=200
+let ball={x:250,y:250,vx:4,vy:4}
+
+function loop(){
+ctx.clearRect(0,0,500,500)
+
+ctx.fillRect(10,y,10,80)
+
+ctx.beginPath()
+ctx.arc(ball.x,ball.y,10,0,Math.PI*2)
+ctx.fill()
+
+ball.x+=ball.vx
+ball.y+=ball.vy
+
+if(ball.y<0||ball.y>500)ball.vy*=-1
+
+if(ball.x<20&&ball.y>y&&ball.y<y+80)ball.vx*=-1
+
+if(ball.x<0)alert("Game Over")
+
+requestAnimationFrame(loop)
+}
+
+loop()
+
+document.onmousemove=e=>{
+y=e.clientY-40
+}
+}
+</script>
+
+</body>
+</html>
